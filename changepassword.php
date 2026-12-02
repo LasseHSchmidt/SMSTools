@@ -1,7 +1,7 @@
 <?php
 require_once 'init.php';
 
-if (!$isLoggedIn || !$listid) {
+if (!$isLoggedIn || !$userid) {
     header('Location: index.php?cmd=login');
     exit();
 }
@@ -58,8 +58,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_pw'])) {
         mysqli_set_charset($mysqli, "utf8mb4");
 
         // Verify the new password is not the same as the current default password
-        $stmt = $mysqli->prepare("SELECT Password FROM $TListName WHERE ListId = ? LIMIT 1");
-        $stmt->bind_param("i", $listid);
+        $stmt = $mysqli->prepare("SELECT Password FROM $TUsers WHERE UserId = ? LIMIT 1");
+        $stmt->bind_param("i", $userid);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
         $stmt->close();
@@ -69,8 +69,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_pw'])) {
             mysqli_close($mysqli);
         } else {
             $hashedPw = password_hash($newPw, PASSWORD_DEFAULT);
-            $upd = $mysqli->prepare("UPDATE $TListName SET Password = ?, MustChangePassword = 0 WHERE ListId = ?");
-            $upd->bind_param("si", $hashedPw, $listid);
+            $upd = $mysqli->prepare("UPDATE $TUsers SET Password = ?, MustChangePassword = 0 WHERE UserId = ?");
+            $upd->bind_param("si", $hashedPw, $userid);
             $upd->execute();
             $upd->close();
             mysqli_close($mysqli);
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_pw'])) {
             $_SESSION['must_change_password'] = false;
             $_SESSION['csrf_token']           = bin2hex(random_bytes(32));
 
-            header("Location: index.php?cmd=receivers&listid=$listid&phone=$fromphone");
+            header("Location: index.php?cmd=receivers&listid=$userid&phone=$fromphone");
             exit();
         }
     }

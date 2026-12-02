@@ -4,7 +4,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     require_once 'init.php';
     verify_csrf();
 
-    // Sanitize username input
     $formuser = strtolower(trim(substr($_POST['user'] ?? '', 0, 50)));
     $formpw   = $_POST['password'] ?? '';
 
@@ -14,8 +13,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     }
     mysqli_set_charset($mysqli, "utf8mb4");
 
-    // Prepared statement to prevent SQL injection
-    $stmt = $mysqli->prepare("SELECT Username, Password, ListId, CellPhone, MustChangePassword FROM $TListName WHERE Username = ? LIMIT 1");
+    $stmt = $mysqli->prepare("
+        SELECT u.UserId, u.Username, u.Password, u.ListId, u.Role, u.MustChangePassword, g.CellPhone
+        FROM $TUsers u
+        INNER JOIN $TListName g ON u.ListId = g.ListId
+        WHERE u.Username = ?
+        LIMIT 1
+    ");
     $stmt->bind_param("s", $formuser);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -24,15 +28,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
     if ($line) {
         $valuser    = strtolower($line["Username"]);
         $valpw      = $line["Password"];
-        $vallistid  = $line["ListId"];
+        $valuserid  = (int)$line["UserId"];
+        $vallistid  = (int)$line["ListId"];
+        $valrole    = $line["Role"] ?? 'user';
         $fromphone  = $line["CellPhone"];
         $mustChange = (int)($line["MustChangePassword"] ?? 0) === 1;
 
-        // Verify username and hashed password
         if ($valuser === $formuser && password_verify($formpw, $valpw)) {
             session_regenerate_id(true);
+            $_SESSION['userid']               = $valuserid;
             $_SESSION['listid']               = $vallistid;
             $_SESSION['phone']                = $fromphone;
+            $_SESSION['role']                 = $valrole;
             $_SESSION['logged_in']            = true;
             $_SESSION['must_change_password'] = $mustChange;
             $_SESSION['csrf_token']           = bin2hex(random_bytes(32));
@@ -49,7 +56,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
         }
     }
 
-    // If login fails
     $error = function_exists('__') ? __('login_error') : "Invalid username or password.";
     if (isset($stmt)) $stmt->close();
     mysqli_close($mysqli);

@@ -2,6 +2,7 @@
 class Config {
     // Database table names
     public const TABLE_LISTNAME  = "SMSGroups";
+    public const TABLE_USERS     = "SMSUsers";
     public const TABLE_RECEIVERS = "SMSReceivers";
     public const TABLE_SENDSMS   = "SMSLog";
 

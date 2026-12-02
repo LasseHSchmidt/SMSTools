@@ -28,17 +28,20 @@ $cmd        = isset($_GET['cmd']) ? $_GET['cmd'] : 'receivers';
 
 // Check if the user is logged in
 $isLoggedIn = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+$isAdmin    = $isLoggedIn && (($_SESSION['role'] ?? 'user') === 'admin');
 
-// Redirect to login page if not authenticated (allow login and forgotpassword)
+// Redirect to login page if not authenticated
 if (!$isLoggedIn && !in_array($cmd, ['login', 'forgotpassword'], true)) {
     $cmd = "login";
 } elseif ($isLoggedIn && !empty($_SESSION['must_change_password'])) {
-    // Force password change before allowing access to any other page
     $cmd = "changepassword";
+} elseif ($cmd === 'admingroups' && !$isAdmin) {
+    $cmd = "receivers";
 }
 
 // Retrieve IDs from session
-$listid     = isset($_SESSION['listid']) ? $_SESSION['listid'] : 0;
+$userid     = isset($_SESSION['userid']) ? (int)$_SESSION['userid'] : 0;
+$listid     = isset($_SESSION['listid']) ? (int)$_SESSION['listid'] : 0;
 $fromphone  = isset($_SESSION['phone'])  ? $_SESSION['phone']  : 0;
 
 $DBhost     = Config::dbHost();
@@ -46,6 +49,7 @@ $DBuser     = Config::dbUser();
 $DBpass     = Config::dbPass();
 $DBName     = Config::dbName();
 $TListName  = Config::TABLE_LISTNAME;
+$TUsers     = Config::TABLE_USERS;
 $TReceivers = Config::TABLE_RECEIVERS;
 $TSendSMS   = Config::TABLE_SENDSMS;
 $url        = Config::apiUrl();

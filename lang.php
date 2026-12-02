@@ -14,10 +14,11 @@ if (!in_array($current_lang, ['da', 'en'], true)) {
 $translations = [
     'da' => [
         // Navigation
-        'nav_receivers'     => 'Navneliste',
+        'nav_receivers'     => 'Modtagere',
         'nav_new_receiver'  => 'Ny modtager',
         'nav_send_sms'      => 'Send SMS',
         'nav_sms_log'       => 'SMS log',
+        'nav_users'         => 'Brugere',
         'nav_logout'        => 'Log af',
 
         // Login
@@ -51,6 +52,34 @@ $translations = [
         'fp_err_attempts'   => 'For mange forkerte forsøg. Anmod om en ny engangskode.',
         'fp_success'        => 'Din adgangskode er nu nulstillet. Du kan logge ind med din nye adgangskode.',
         'fp_back_login'     => 'Tilbage til log ind',
+
+        // Admin Users
+        'admin_title'            => 'Administration – Bruger-logins',
+        'admin_add_heading'      => 'Tilføj nyt bruger-login',
+        'admin_username'         => 'Brugernavn',
+        'admin_ph_username'      => 'f.eks. leder2',
+        'admin_temp_pw'          => 'Midlertidig adgangskode (min. 8 tegn)',
+        'admin_role'             => 'Rolle',
+        'admin_role_user'        => 'Bruger (kan sende SMS og redigere kontakter)',
+        'admin_role_admin'       => 'Administrator (kan også oprette/slette logins)',
+        'admin_role_short_user'  => 'Bruger',
+        'admin_role_short_admin' => 'Administrator',
+        'admin_recovery_phone'   => 'Gendannelses-mobil (valgfri, til SMS-kode)',
+        'admin_btn_create'       => 'Opret login',
+        'admin_existing_title'   => 'Eksisterende logins',
+        'admin_col_user'         => 'Brugernavn',
+        'admin_col_role'         => 'Rolle',
+        'admin_col_recovery'     => 'Gendannelses-mobil',
+        'admin_col_action'       => 'Handling',
+        'admin_confirm_delete'   => 'Er du sikker på, at du vil slette dette login?',
+        'admin_btn_save'         => 'Gem',
+        'admin_btn_delete'       => 'Slet',
+        'admin_you'              => '(Dig selv)',
+        'admin_err_fields'       => 'Angiv et brugernavn og en midlertidig adgangskode på mindst 8 tegn.',
+        'admin_err_exists'       => 'Brugernavnet \'%s\' er allerede i brug.',
+        'admin_msg_created'      => 'Login \'%s\' er oprettet (skal skifte adgangskode ved første login).',
+        'admin_msg_updated'      => 'Brugeroplysninger opdateret.',
+        'admin_msg_deleted'      => 'Bruger-login slettet.',
 
         // Receivers list
         'col_name'          => 'Navn',
@@ -96,6 +125,7 @@ $translations = [
         'nav_new_receiver'  => 'New Contact',
         'nav_send_sms'      => 'Send SMS',
         'nav_sms_log'       => 'SMS Log',
+        'nav_users'         => 'Users',
         'nav_logout'        => 'Log out',
 
         // Login
@@ -129,6 +159,34 @@ $translations = [
         'fp_err_attempts'   => 'Too many failed attempts. Please request a new code.',
         'fp_success'        => 'Your password has been reset. You can now log in with your new password.',
         'fp_back_login'     => 'Back to log in',
+
+        // Admin Users
+        'admin_title'            => 'Administration – User Logins',
+        'admin_add_heading'      => 'Add New User Login',
+        'admin_username'         => 'Username',
+        'admin_ph_username'      => 'e.g. leader2',
+        'admin_temp_pw'          => 'Temporary Password (min. 8 characters)',
+        'admin_role'             => 'Role',
+        'admin_role_user'        => 'User (can send SMS and manage contacts)',
+        'admin_role_admin'       => 'Administrator (can also create/delete logins)',
+        'admin_role_short_user'  => 'User',
+        'admin_role_short_admin' => 'Administrator',
+        'admin_recovery_phone'   => 'Recovery Mobile (optional, for SMS reset code)',
+        'admin_btn_create'       => 'Create Login',
+        'admin_existing_title'   => 'Existing Logins',
+        'admin_col_user'         => 'Username',
+        'admin_col_role'         => 'Role',
+        'admin_col_recovery'     => 'Recovery Mobile',
+        'admin_col_action'       => 'Action',
+        'admin_confirm_delete'   => 'Are you sure you want to delete this login?',
+        'admin_btn_save'         => 'Save',
+        'admin_btn_delete'       => 'Delete',
+        'admin_you'              => '(You)',
+        'admin_err_fields'       => 'Please enter a username and a temporary password of at least 8 characters.',
+        'admin_err_exists'       => 'The username \'%s\' is already in use.',
+        'admin_msg_created'      => 'Login \'%s\' has been created (must change password on first login).',
+        'admin_msg_updated'      => 'User details updated.',
+        'admin_msg_deleted'      => 'User login deleted.',
 
         // Receivers list
         'col_name'          => 'Full Name',

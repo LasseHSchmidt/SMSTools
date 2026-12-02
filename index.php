@@ -52,6 +52,9 @@
                             echo "<li><a href='index.php?cmd=sms2allform&listid=" . htmlspecialchars((string)$listid, ENT_QUOTES, 'UTF-8') . "&phone=" . htmlspecialchars((string)$fromphone, ENT_QUOTES, 'UTF-8') . "' class='menu'>" . htmlspecialchars(__('nav_send_sms'), ENT_QUOTES, 'UTF-8') . "</a></li>";
                             echo "<li><a href='index.php?cmd=smsstatus&listid=" . htmlspecialchars((string)$listid, ENT_QUOTES, 'UTF-8') . "&phone=" . htmlspecialchars((string)$fromphone, ENT_QUOTES, 'UTF-8') . "' class='menu'>" . htmlspecialchars(__('nav_sms_log'), ENT_QUOTES, 'UTF-8') . "</a></li>";
                         }
+                        if (!empty($isAdmin)) {
+                            echo "<li><a href='index.php?cmd=admingroups' class='menu'>" . htmlspecialchars(__('nav_users'), ENT_QUOTES, 'UTF-8') . "</a></li>";
+                        }
                         echo "<li class='logout'><a href='logoff.php'>" . htmlspecialchars(__('nav_logout'), ENT_QUOTES, 'UTF-8') . "</a></li>";
                     }
 
@@ -73,6 +76,7 @@
                         $routes = [
                             'login'              => 'login.php',
                             'forgotpassword'     => 'forgotpassword.php',
+                            'admingroups'        => 'admin_groups.php',
                             'changepassword'     => 'changepassword.php',
                             'receivers'          => 'receivers2.php',
                             'receiverformupdate' => 'receiverformupdate2.php',
