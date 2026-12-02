@@ -15,3 +15,8 @@ db-data/
 .DS_Store
 .vscode/
 .idea/
+
+# Local development files
+docker-compose.dev.yml
+.env
+db-data/
