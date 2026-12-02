@@ -72,6 +72,7 @@
                     <?php
                         $routes = [
                             'login'              => 'login.php',
+                            'forgotpassword'     => 'forgotpassword.php',
                             'changepassword'     => 'changepassword.php',
                             'receivers'          => 'receivers2.php',
                             'receiverformupdate' => 'receiverformupdate2.php',

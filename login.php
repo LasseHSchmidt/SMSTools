@@ -76,4 +76,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit'])) {
 
         <button type="submit" name="submit" class="login-btn"><?php echo htmlspecialchars(function_exists('__') ? __('login_btn') : 'Log in', ENT_QUOTES, 'UTF-8'); ?></button>
     </form>
+
+    <div style="margin-top: 16px; text-align: center;">
+        <a href="index.php?cmd=forgotpassword" style="font-size: 0.9rem; color: var(--primary-color, #1e88e5); text-decoration: none;">
+            <?php echo htmlspecialchars(function_exists('__') ? __('login_forgot_link') : 'Forgot password?', ENT_QUOTES, 'UTF-8'); ?>
+        </a>
+    </div>
 </div>

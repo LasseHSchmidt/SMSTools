@@ -29,8 +29,8 @@ $cmd        = isset($_GET['cmd']) ? $_GET['cmd'] : 'receivers';
 // Check if the user is logged in
 $isLoggedIn = isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
 
-// Redirect to login page if not authenticated
-if (!$isLoggedIn && $cmd !== 'login') {
+// Redirect to login page if not authenticated (allow login and forgotpassword)
+if (!$isLoggedIn && !in_array($cmd, ['login', 'forgotpassword'], true)) {
     $cmd = "login";
 } elseif ($isLoggedIn && !empty($_SESSION['must_change_password'])) {
     // Force password change before allowing access to any other page

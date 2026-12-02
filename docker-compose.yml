@@ -23,6 +23,7 @@ services:
       SMS_GROUP_USER: ${SMS_GROUP_USER}
       SMS_GROUP_PASS: ${SMS_GROUP_PASS}
       SMS_GROUP_PHONE: ${SMS_GROUP_PHONE}
+      SMS_GROUP_RECOVERY_PHONE: ${SMS_GROUP_RECOVERY_PHONE:-}
     depends_on:
       - sms-tools-db
     networks:

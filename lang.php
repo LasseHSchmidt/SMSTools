@@ -26,6 +26,7 @@ $translations = [
         'login_password'    => 'Adgangskode',
         'login_btn'         => 'Log ind',
         'login_error'       => 'Ugyldigt brugernavn eller adgangskode.',
+        'login_forgot_link' => 'Glemt adgangskode?',
 
         // Change Password
         'pw_change_title'   => 'Skift adgangskode',
@@ -36,7 +37,20 @@ $translations = [
         'pw_err_short'      => 'Adgangskoden skal være på mindst 10 tegn.',
         'pw_err_weak'       => 'Adgangskoden er for svag. Brug mindst ét stort bogstav, ét lille bogstav, ét tal og ét specialtegn, og undgå simple talrækker.',
         'pw_err_mismatch'   => 'De to adgangskoder er ikke ens.',
-        'pw_err_same'       => 'Den nye adgangskode må ikke være den samme som standardadgangskoden.',
+        'pw_err_same'       => 'Den nye adgangskode må ikke være den samme som din nuværende adgangskode.',
+
+        // Forgot Password
+        'fp_title'          => 'Nulstil adgangskode',
+        'fp_intro'          => 'Indtast dit brugernavn for at modtage en 6-cifret engangskode på det tilknyttede mobilnummer.',
+        'fp_btn_send_code'  => 'Send engangskode via SMS',
+        'fp_code_sent'      => 'Hvis brugernavnet findes og har et registreret mobilnummer, er der sendt en 6-cifret kode via SMS (gyldig i 10 minutter).',
+        'fp_sms_body'       => 'Din engangskode til SMS Tools er: %s (gyldig i 10 minutter).',
+        'fp_code_label'     => '6-cifret engangskode fra SMS',
+        'fp_btn_reset'      => 'Nulstil adgangskode',
+        'fp_err_invalid'    => 'Ugyldig eller udløbet engangskode.',
+        'fp_err_attempts'   => 'For mange forkerte forsøg. Anmod om en ny engangskode.',
+        'fp_success'        => 'Din adgangskode er nu nulstillet. Du kan logge ind med din nye adgangskode.',
+        'fp_back_login'     => 'Tilbage til log ind',
 
         // Receivers list
         'col_name'          => 'Navn',
@@ -53,7 +67,7 @@ $translations = [
         'ph_fullname'       => 'f.eks. Jens Jensen',
         'label_shortname'   => 'Fornavn (Kaldenavn)',
         'ph_shortname'      => 'f.eks. Jens',
-        'label_cellphone' => 'Mobilnummer (inkl. landekode, f.eks. +45...)',
+        'label_cellphone'   => 'Mobilnummer (inkl. landekode, f.eks. +45...)',
         'btn_save_contact'  => 'Gem kontakt',
         'btn_save_changes'  => 'Gem ændringer',
         'err_not_found'     => 'Modtager blev ikke fundet.',
@@ -90,6 +104,7 @@ $translations = [
         'login_password'    => 'Password',
         'login_btn'         => 'Log in',
         'login_error'       => 'Invalid username or password.',
+        'login_forgot_link' => 'Forgot password?',
 
         // Change Password
         'pw_change_title'   => 'Change Password',
@@ -100,7 +115,20 @@ $translations = [
         'pw_err_short'      => 'Password must be at least 10 characters long.',
         'pw_err_weak'       => 'Password is too weak. Include at least one uppercase letter, one lowercase letter, one number, and one special character, and avoid common sequences.',
         'pw_err_mismatch'   => 'The two passwords do not match.',
-        'pw_err_same'       => 'The new password cannot be the same as the default password.',
+        'pw_err_same'       => 'The new password cannot be the same as your current password.',
+
+        // Forgot Password
+        'fp_title'          => 'Reset Password',
+        'fp_intro'          => 'Enter your username to receive a 6-digit one-time code on your registered mobile number.',
+        'fp_btn_send_code'  => 'Send One-Time Code via SMS',
+        'fp_code_sent'      => 'If the username exists and has a registered mobile number, a 6-digit code has been sent via SMS (valid for 10 minutes).',
+        'fp_sms_body'       => 'Your SMS Tools verification code is: %s (valid for 10 minutes).',
+        'fp_code_label'     => '6-digit verification code from SMS',
+        'fp_btn_reset'      => 'Reset Password',
+        'fp_err_invalid'    => 'Invalid or expired verification code.',
+        'fp_err_attempts'   => 'Too many failed attempts. Please request a new code.',
+        'fp_success'        => 'Your password has been reset. You can now log in with your new password.',
+        'fp_back_login'     => 'Back to log in',
 
         // Receivers list
         'col_name'          => 'Full Name',
