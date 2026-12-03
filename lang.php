@@ -60,7 +60,7 @@ $translations = [
         'admin_ph_username'      => 'f.eks. leder2',
         'admin_temp_pw'          => 'Midlertidig adgangskode (min. 8 tegn)',
         'admin_role'             => 'Rolle',
-        'admin_role_user'        => 'Bruger (kan sende SMS og redigere kontakter)',
+        'admin_role_user'        => 'Bruger (kan sende SMS og redigere Modtagere)',
         'admin_role_admin'       => 'Administrator (kan også oprette/slette logins)',
         'admin_role_short_user'  => 'Bruger',
         'admin_role_short_admin' => 'Administrator',
@@ -90,14 +90,14 @@ $translations = [
         'confirm_delete'    => 'Er du sikker på, at du vil slette denne modtager?',
 
         // Insert / Update receiver
-        'insert_title'      => 'Opret ny kontakt',
-        'update_title'      => 'Opdater kontakt',
+        'insert_title'      => 'Opret ny modtager',
+        'update_title'      => 'Opdater modtager',
         'label_fullname'    => 'Fuldt navn',
         'ph_fullname'       => 'f.eks. Jens Jensen',
         'label_shortname'   => 'Fornavn (Kaldenavn)',
         'ph_shortname'      => 'f.eks. Jens',
         'label_cellphone'   => 'Mobilnummer (inkl. landekode, f.eks. +45...)',
-        'btn_save_contact'  => 'Gem kontakt',
+        'btn_save_contact'  => 'Gem modtager',
         'btn_save_changes'  => 'Gem ændringer',
         'err_not_found'     => 'Modtager blev ikke fundet.',
 
