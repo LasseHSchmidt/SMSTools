@@ -9,9 +9,9 @@ function format_msisdn(string $rawPhone): string {
     if (strpos($rawPhone, '00') === 0) {
         $rawPhone = '+' . substr($rawPhone, 2);
     }
-    $hasPlus = (strpos($rawPhone, '+') === 0);
-    $digits  = preg_replace('/[^0-9]/', '', $rawPhone);
-    $defaultCc = preg_replace('/[^0-9]/', '', (string)(getenv('DEFAULT_COUNTRY_CODE') ?: ''));
+    $hasPlus   = (strpos($rawPhone, '+') === 0);
+    $digits    = preg_replace('/[^0-9]/', '', $rawPhone);
+    $defaultCc = preg_replace('/[^0-9]/', '', (string)(getenv('DEFAULT_COUNTRY_CODE') ?: '45'));
 
     if (!$hasPlus && !empty($defaultCc) && strlen($digits) === 8) {
         $digits = $defaultCc . $digits;
@@ -65,7 +65,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_code'])) {
     }
     mysqli_set_charset($mysqli, "utf8mb4");
 
-    $stmt = $mysqli->prepare("SELECT u.UserId, u.RecoveryPhone, g.CellPhone FROM $TUsers u INNER JOIN $TListName g ON u.ListId = g.ListId WHERE u.Username = ? LIMIT 1");
+    $stmt = $mysqli->prepare("
+        SELECT u.UserId, u.RecoveryPhone, g.CellPhone
+        FROM `$TUsers` u
+        INNER JOIN `$TListName` g ON u.ListId = g.ListId
+        WHERE u.Username = ?
+        LIMIT 1
+    ");
     $stmt->bind_param("s", $resetUser);
     $stmt->execute();
     $userRow = $stmt->get_result()->fetch_assoc();
@@ -80,10 +86,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_code'])) {
             $otpCode   = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
             $otpHash   = password_hash($otpCode, PASSWORD_DEFAULT);
             $expiresAt = date('Y-m-d H:i:s', time() + 600); // 10 minutes
-            $listId    = (int)$userRow['UserId'];
+            $targetUid = (int)$userRow['UserId'];
 
-            $upd = $mysqli->prepare("UPDATE $TUsers SET ResetCodeHash = ?, ResetExpires = ?, ResetAttempts = 0 WHERE UserId = ?");
-            $upd->bind_param("ssi", $otpHash, $expiresAt, $listId);
+            $upd = $mysqli->prepare("UPDATE `$TUsers` SET ResetCodeHash = ?, ResetExpires = ?, ResetAttempts = 0 WHERE UserId = ?");
+            $upd->bind_param("ssi", $otpHash, $expiresAt, $targetUid);
             $upd->execute();
             $upd->close();
 
@@ -105,14 +111,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_code'])) {
                 'Content-Type: application/json',
                 'Authorization: Bearer ' . $api_token
             ]);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+            curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 20);
             curl_exec($ch);
             curl_close($ch);
         }
     }
 
     mysqli_close($mysqli);
-    // Always display neutral message to prevent username enumeration
     $infoMsg = __('fp_code_sent');
 }
 
@@ -137,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_pw'])) {
         }
         mysqli_set_charset($mysqli, "utf8mb4");
 
-        $stmt = $mysqli->prepare("SELECT UserId, Password, ResetCodeHash, ResetExpires, ResetAttempts FROM $TUsers WHERE Username = ? LIMIT 1");
+        $stmt = $mysqli->prepare("SELECT UserId, Password, ResetCodeHash, ResetExpires, ResetAttempts FROM `$TUsers` WHERE Username = ? LIMIT 1");
         $stmt->bind_param("s", $resetUser);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
@@ -150,24 +156,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reset_pw'])) {
         } elseif (strtotime($row['ResetExpires']) < time()) {
             $errorMsg = __('fp_err_invalid');
         } elseif (!password_verify($otpInput, $row['ResetCodeHash'])) {
-            $listId = (int)$row['UserId'];
-            $inc = $mysqli->prepare("UPDATE $TUsers SET ResetAttempts = ResetAttempts + 1 WHERE UserId = ?");
-            $inc->bind_param("i", $listId);
+            $targetUid = (int)$row['UserId'];
+            $inc = $mysqli->prepare("UPDATE `$TUsers` SET ResetAttempts = ResetAttempts + 1 WHERE UserId = ?");
+            $inc->bind_param("i", $targetUid);
             $inc->execute();
             $inc->close();
             $errorMsg = __('fp_err_invalid');
         } elseif (password_verify($newPw, $row['Password'])) {
             $errorMsg = __('pw_err_same');
         } else {
-            $listId   = (int)$row['UserId'];
-            $hashedPw = password_hash($newPw, PASSWORD_DEFAULT);
+            $targetUid = (int)$row['UserId'];
+            $hashedPw  = password_hash($newPw, PASSWORD_DEFAULT);
 
             $upd = $mysqli->prepare("
-                UPDATE $TUsers
+                UPDATE `$TUsers`
                 SET Password = ?, MustChangePassword = 0, ResetCodeHash = NULL, ResetExpires = NULL, ResetAttempts = 0
                 WHERE UserId = ?
             ");
-            $upd->bind_param("si", $hashedPw, $listId);
+            $upd->bind_param("si", $hashedPw, $targetUid);
             $upd->execute();
             $upd->close();
 
