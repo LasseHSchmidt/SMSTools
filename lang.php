@@ -102,7 +102,7 @@ $translations = [
         'err_not_found'     => 'Modtager blev ikke fundet.',
 
         // Send SMS
-        'sms_title'         => 'Send SMS til alle',
+        'sms_title'         => 'Send SMS til alle modtagere',
         'sms_label_msg'     => 'Din besked (Afsender: %s)',
         'sms_ph_msg'        => 'Skriv din besked her...',
         'sms_chars'         => 'tegn',
@@ -209,7 +209,7 @@ $translations = [
         'err_not_found'     => 'Contact not found.',
 
         // Send SMS
-        'sms_title'         => 'Send SMS to All',
+        'sms_title'         => 'Send SMS to All Contacts',
         'sms_label_msg'     => 'Your message (Sender: %s)',
         'sms_ph_msg'        => 'Write your message here...',
         'sms_chars'         => 'characters',
