@@ -35,7 +35,7 @@ if (!$isLoggedIn && !in_array($cmd, ['login', 'forgotpassword'], true)) {
     $cmd = "login";
 } elseif ($isLoggedIn && !empty($_SESSION['must_change_password'])) {
     $cmd = "changepassword";
-} elseif ($cmd === 'admingroups' && !$isAdmin) {
+} elseif (in_array($cmd, ['admingroups', 'smsstatus'], true) && !$isAdmin) {
     $cmd = "receivers";
 }
 

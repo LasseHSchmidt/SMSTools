@@ -1,10 +1,14 @@
 <?php
 require_once 'init.php';
 
-// Check if listid is set; otherwise redirect to login
+// Check if listid is set and user is administrator
 if (!$listid) {
-    $to = 'index.php?cmd=login';
-    header('Location: ' . $to);
+    header('Location: index.php?cmd=login');
+    exit();
+}
+
+if (empty($isAdmin)) {
+    header('Location: index.php?cmd=receivers');
     exit();
 }
 
@@ -16,16 +20,15 @@ if (!$mysqli) {
     die("Could not connect to database: " . mysqli_connect_error());
 }
 
-// Fetch SMS log records (using a prepared statement for listid)
-if ($listid == 4) {
-    $sqlquery = "SELECT * FROM $TSendSMS ORDER BY SMSId DESC LIMIT 0, 20";
-    $results = mysqli_query($mysqli, $sqlquery) or die("Could not fetch data");
+// Fetch SMS log records using prepared statements
+if ((int)$listid === 4) {
+    $stmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS ORDER BY SMSId DESC LIMIT 20");
 } else {
-    $stmt = $mysqli->prepare("SELECT * FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 0, 200");
+    $stmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 200");
     $stmt->bind_param("i", $listid);
-    $stmt->execute();
-    $results = $stmt->get_result();
 }
+$stmt->execute();
+$results = $stmt->get_result();
 ?>
 
 <table class="modern-table">
@@ -56,9 +59,6 @@ if ($listid == 4) {
 </table>
 
 <?php
-if (isset($stmt)) {
-    $stmt->close();
-}
-mysqli_free_result($results);
+$stmt->close();
 mysqli_close($mysqli);
 ?>

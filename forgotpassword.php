@@ -66,7 +66,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_code'])) {
     mysqli_set_charset($mysqli, "utf8mb4");
 
     $stmt = $mysqli->prepare("
-        SELECT u.UserId, u.RecoveryPhone, g.CellPhone
+        SELECT u.UserId, u.ListId, u.Username, u.RecoveryPhone, g.CellPhone
         FROM `$TUsers` u
         INNER JOIN `$TListName` g ON u.ListId = g.ListId
         WHERE u.Username = ?
@@ -113,8 +113,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_code'])) {
             ]);
             curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
             curl_setopt($ch, CURLOPT_TIMEOUT, 20);
-            curl_exec($ch);
+            $reply = curl_exec($ch);
+            $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
+
+            if ($http_code === 200) {
+                $response_data = json_decode($reply);
+                $cost = $response_data->usage->total_cost ?? "0";
+                $currency = $response_data->usage->currency ?? "DKK";
+                $status_text = "$currency $cost";
+                $recipient_count = 1;
+                $log_msg = "[Glemt adgangskode] Engangskode sendt til " . $row["Username"];
+                $log_listid = (int)$row["ListId"];
+
+                $log_stmt = $mysqli->prepare("INSERT INTO $TSendSMS (ListId, RecipientCount, Message, Status, Date) VALUES (?, ?, ?, ?, NOW())");
+                if ($log_stmt) {
+                    $log_stmt->bind_param("iiss", $log_listid, $recipient_count, $log_msg, $status_text);
+                    $log_stmt->execute();
+                    $log_stmt->close();
+                }
+            }
         }
     }
 
