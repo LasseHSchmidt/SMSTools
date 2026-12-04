@@ -72,7 +72,7 @@ mysqli_query($mysqli, "
     CREATE TABLE IF NOT EXISTS `$tLog` (
         SMSId INT AUTO_INCREMENT PRIMARY KEY,
         ListId INT NOT NULL,
-        CellPhone VARCHAR(50) NOT NULL,
+        RecipientCount INT NOT NULL,
         Message TEXT NOT NULL,
         Status VARCHAR(50) DEFAULT 'Waiting',
         Date DATETIME NOT NULL

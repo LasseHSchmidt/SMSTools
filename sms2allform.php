@@ -23,27 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ok'])) {
         $stmt->execute();
         $results = $stmt->get_result();
 
-        $default_cc = preg_replace('/[^0-9]/', '', (string)(getenv('DEFAULT_COUNTRY_CODE') ?: ''));
         $recipients = [];
-
         while ($line = $results->fetch_assoc()) {
-            $raw_phone = trim($line["CellPhone"]);
-
-            // Convert leading '00' international prefix to '+'
-            if (strpos($raw_phone, '00') === 0) {
-                $raw_phone = '+' . substr($raw_phone, 2);
+            // Strip spaces/characters and prepend Danish country code (45) if 8 digits
+            $clean_phone = preg_replace('/[^0-9]/', '', $line["CellPhone"]);
+            if (strlen($clean_phone) === 8) {
+                $clean_phone = '45' . $clean_phone;
             }
-
-            $has_plus = (strpos($raw_phone, '+') === 0);
-            $clean_phone = preg_replace('/[^0-9]/', '', $raw_phone);
-
-            // Only prepend DEFAULT_COUNTRY_CODE if no '+' was given and length suggests a local number (e.g. 8 digits)
-            if (!$has_plus && !empty($default_cc) && strlen($clean_phone) === 8) {
-                $clean_phone = $default_cc . $clean_phone;
-            }
-
-            // Valid international MSISDN is typically 7 to 15 digits
-            if (strlen($clean_phone) >= 7 && strlen($clean_phone) <= 15) {
+            if (!empty($clean_phone)) {
                 $recipients[] = ['msisdn' => (int)$clean_phone];
             }
         }
@@ -85,10 +72,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['ok'])) {
                 ) . "</div>";
 
                 // Log the sent SMS in the database
-                $log_stmt = $mysqli->prepare("INSERT INTO $TSendSMS (ListId, CellPhone, Message, Status, Date) VALUES (?, ?, ?, ?, NOW())");
+                $log_stmt = $mysqli->prepare("INSERT INTO $TSendSMS (ListId, RecipientCount, Message, Status, Date) VALUES (?, ?, ?, ?, NOW())");
                 $status_text = "$currency $cost";
-                $all_numbers = $count . " " . __('log_recipients');
-                $log_stmt->bind_param("isss", $current_listid, $all_numbers, $message, $status_text);
+                $log_stmt->bind_param("iiss", $current_listid, $count, $message, $status_text);
                 $log_stmt->execute();
                 $log_stmt->close();
             } else {

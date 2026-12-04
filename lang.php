@@ -113,11 +113,10 @@ $translations = [
         'sms_api_error'     => 'Fejl fra GatewayAPI (HTTP %s): ',
 
         // SMS Log
-        'log_sent_to'       => 'Sendt til',
-        'log_message'       => 'Besked',
-        'log_status'        => 'Status',
-        'log_date'          => 'Dato',
-        'log_recipients'    => 'modt.',
+        'log_recipients_count' => 'Antal modtagere',
+        'log_message'          => 'Besked',
+        'log_status'           => 'Status',
+        'log_date'             => 'Dato',
     ],
     'en' => [
         // Navigation
@@ -220,11 +219,10 @@ $translations = [
         'sms_api_error'     => 'GatewayAPI Error (HTTP %s): ',
 
         // SMS Log
-        'log_sent_to'       => 'Sent to',
-        'log_message'       => 'Message',
-        'log_status'        => 'Status',
-        'log_date'          => 'Date',
-        'log_recipients'    => 'rec.',
+        'log_recipients_count' => 'Recipients',
+        'log_message'          => 'Message',
+        'log_status'           => 'Status',
+        'log_date'             => 'Date',
     ]
 ];
 
