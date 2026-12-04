@@ -113,20 +113,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_code'])) {
             ]);
             curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
             curl_setopt($ch, CURLOPT_TIMEOUT, 20);
-            $reply = curl_exec($ch);
+            $reply     = curl_exec($ch);
             $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
 
             if ($http_code === 200) {
-                $response_data = json_decode($reply);
-                $cost = $response_data->usage->total_cost ?? "0";
-                $currency = $response_data->usage->currency ?? "DKK";
-                $status_text = "$currency $cost";
+                $response_data   = json_decode((string)$reply);
+                $cost            = $response_data->usage->total_cost ?? "0";
+                $currency        = $response_data->usage->currency ?? "DKK";
+                $status_text     = "$currency $cost";
                 $recipient_count = 1;
-                $log_msg = "[Glemt adgangskode] Engangskode sendt til " . $row["Username"];
-                $log_listid = (int)$row["ListId"];
+                $logged_username = !empty($userRow['Username']) ? $userRow['Username'] : $resetUser;
+                $log_msg         = "[Glemt adgangskode] Engangskode sendt til " . $logged_username;
+                $log_listid      = (int)$userRow['ListId'];
 
-                $log_stmt = $mysqli->prepare("INSERT INTO $TSendSMS (ListId, RecipientCount, Message, Status, Date) VALUES (?, ?, ?, ?, NOW())");
+                $log_stmt = $mysqli->prepare("INSERT INTO `$TSendSMS` (ListId, RecipientCount, Message, Status, Date) VALUES (?, ?, ?, ?, NOW())");
                 if ($log_stmt) {
                     $log_stmt->bind_param("iiss", $log_listid, $recipient_count, $log_msg, $status_text);
                     $log_stmt->execute();
