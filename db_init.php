@@ -37,7 +37,8 @@ mysqli_query($mysqli, "
         ListId INT AUTO_INCREMENT PRIMARY KEY,
         GroupName VARCHAR(100) NOT NULL DEFAULT 'Standard',
         CellPhone VARCHAR(20) NOT NULL,
-        FooterText VARCHAR(255) NOT NULL DEFAULT ''
+        FooterText VARCHAR(255) NOT NULL DEFAULT '',
+    GreetingPrefix VARCHAR(50) NOT NULL DEFAULT ''
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ");
 
@@ -135,3 +136,10 @@ if ($groupUser && $groupPass && $groupPhone) {
 }
 
 mysqli_close($mysqli);
+
+
+// Ensure GreetingPrefix column exists on SMSGroups
+$colGreeting = $mysqli->query("SHOW COLUMNS FROM SMSGroups LIKE 'GreetingPrefix'");
+if ($colGreeting && $colGreeting->num_rows === 0) {
+    $mysqli->query("ALTER TABLE SMSGroups ADD COLUMN GreetingPrefix VARCHAR(50) NOT NULL DEFAULT '' AFTER FooterText");
+}

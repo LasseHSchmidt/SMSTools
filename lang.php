@@ -85,6 +85,11 @@ $translations = [
         'admin_footer_label'     => 'Tekst der automatisk tilføjes nederst i beskeden (lad stå tom for ingen tekst)',
         'admin_footer_btn'       => 'Gem bundtekst',
         'admin_footer_updated'   => 'Fast bundtekst er opdateret.',
+        'admin_greeting_heading' => 'Personlig hilsen i SMS (fornavn)',
+        'admin_greeting_label'   => 'Hilsen før modtagerens fornavn, maks. 30 tegn (f.eks. Hej eller Dear – lad stå tom for ingen hilsen)',
+        'admin_greeting_none'    => 'Ingen personlig hilsen',
+        'admin_greeting_btn'     => 'Gem hilsen',
+        'admin_greeting_updated' => 'Personlig hilsen er opdateret.',
 
         // Receivers list
         'col_name'          => 'Navn',
@@ -108,7 +113,7 @@ $translations = [
 
         // Send SMS
         'sms_title'         => 'Send SMS til alle modtagere',
-        'sms_label_msg'     => 'Din besked (Afsender: %s)',
+        'sms_label_msg'     => 'Afsender:',
         'sms_ph_msg'        => 'Skriv din besked her...',
         'sms_chars'         => 'tegn',
         'sms_btn_send'      => 'Send SMS nu',
@@ -117,6 +122,7 @@ $translations = [
         'sms_no_recipients' => 'Ingen modtagere fundet på denne liste.',
         'sms_api_error'     => 'Fejl fra GatewayAPI (HTTP %s): ',
         'sms_footer_notice'    => 'Følgende faste tekst tilføjes automatisk nederst i beskeden:',
+        'sms_greeting_notice'  => 'Hver SMS starter automatisk med:',
 
         // SMS Log
         'log_recipients_count' => 'Antal modtagere',
@@ -197,6 +203,11 @@ $translations = [
         'admin_footer_label'     => 'Text automatically appended to the bottom of the message (leave empty for none)',
         'admin_footer_btn'       => 'Save Footer Text',
         'admin_footer_updated'   => 'Fixed footer text updated.',
+        'admin_greeting_heading' => 'Personal SMS Greeting (First Name)',
+        'admin_greeting_label'   => 'Greeting prefix before recipient first name, max. 30 chars (e.g. Hej or Dear – leave empty to disable)',
+        'admin_greeting_none'    => 'No personal greeting',
+        'admin_greeting_btn'     => 'Save Greeting',
+        'admin_greeting_updated' => 'Personal greeting updated.',
 
         // Receivers list
         'col_name'          => 'Full Name',
@@ -220,7 +231,7 @@ $translations = [
 
         // Send SMS
         'sms_title'         => 'Send SMS to All Contacts',
-        'sms_label_msg'     => 'Your message (Sender: %s)',
+        'sms_label_msg'     => 'Sender:',
         'sms_ph_msg'        => 'Write your message here...',
         'sms_chars'         => 'characters',
         'sms_btn_send'      => 'Send SMS Now',
@@ -229,6 +240,7 @@ $translations = [
         'sms_no_recipients' => 'No contacts found in this list.',
         'sms_api_error'     => 'GatewayAPI Error (HTTP %s): ',
         'sms_footer_notice'    => 'The following fixed text is automatically added at the bottom of the message:',
+        'sms_greeting_notice'  => 'Each SMS automatically starts with:',
 
         // SMS Log
         'log_recipients_count' => 'Recipients',

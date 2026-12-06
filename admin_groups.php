@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $newFooter = mb_substr($newFooter, 0, 255);
         }
 
-        $stmt = $mysqli->prepare("UPDATE SMSGroups SET FooterText = ? WHERE ListId = ?");
+        $stmt = $mysqli->prepare("UPDATE $TListName SET FooterText = ? WHERE ListId = ?");
         if ($stmt) {
             $stmt->bind_param("si", $newFooter, $listid);
             $stmt->execute();
@@ -44,7 +44,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 2. Create new user login
+    // 2. Update SMS group greeting prefix
+    if (isset($_POST['update_greeting'])) {
+        $greetingPrefix = trim((string)($_POST['greeting_prefix'] ?? ''));
+        if (mb_strlen($greetingPrefix) > 30) {
+            $greetingPrefix = mb_substr($greetingPrefix, 0, 30);
+        }
+
+        $stmt = $mysqli->prepare("UPDATE $TListName SET GreetingPrefix = ? WHERE ListId = ?");
+        if ($stmt) {
+            $stmt->bind_param("si", $greetingPrefix, $listid);
+            $stmt->execute();
+            $stmt->close();
+            $feedback = '<div class="success-msg">'
+                      . htmlspecialchars(__('admin_greeting_updated'), ENT_QUOTES, 'UTF-8')
+                      . '</div>';
+        }
+    }
+
+    // 3. Create new user login
     if (isset($_POST['create_user'])) {
         $newUsername = trim((string)($_POST['username'] ?? ''));
         $tempPass    = (string)($_POST['password'] ?? '');
@@ -54,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($newUsername === '' || strlen($tempPass) < 8) {
             $feedback = '<div class="error-msg">' . htmlspecialchars(__('admin_err_fields'), ENT_QUOTES, 'UTF-8') . '</div>';
         } else {
-            $check = $mysqli->prepare("SELECT UserId FROM SMSUsers WHERE Username = ?");
+            $check = $mysqli->prepare("SELECT UserId FROM $TUsers WHERE Username = ?");
             $check->bind_param("s", $newUsername);
             $check->execute();
             $check->store_result();
@@ -63,7 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $feedback = '<div class="error-msg">' . htmlspecialchars(__('admin_err_exists', $newUsername), ENT_QUOTES, 'UTF-8') . '</div>';
             } else {
                 $hash = password_hash($tempPass, PASSWORD_DEFAULT);
-                $ins = $mysqli->prepare("INSERT INTO SMSUsers (ListId, Username, Password, Role, RecoveryPhone, MustChangePassword) VALUES (?, ?, ?, ?, ?, 1)");
+                $ins = $mysqli->prepare("INSERT INTO $TUsers (ListId, Username, Password, Role, RecoveryPhone, MustChangePassword) VALUES (?, ?, ?, ?, ?, 1)");
                 $ins->bind_param("issss", $listid, $newUsername, $hash, $role, $recPhone);
                 $ins->execute();
                 $ins->close();
@@ -75,7 +93,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 3. Update existing user role / recovery phone
+    // 4. Update existing user role / recovery phone
     if (isset($_POST['update_user'])) {
         $targetUserId = (int)($_POST['user_id'] ?? 0);
         $newRole      = ($_POST['role'] ?? 'user') === 'admin' ? 'admin' : 'user';
@@ -86,7 +104,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $newRole = 'admin';
         }
 
-        $upd = $mysqli->prepare("UPDATE SMSUsers SET Role = ?, RecoveryPhone = ? WHERE UserId = ? AND ListId = ?");
+        $upd = $mysqli->prepare("UPDATE $TUsers SET Role = ?, RecoveryPhone = ? WHERE UserId = ? AND ListId = ?");
         if ($upd) {
             $upd->bind_param("ssii", $newRole, $newRecPhone, $targetUserId, $listid);
             $upd->execute();
@@ -97,11 +115,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // 4. Delete user login
+    // 5. Delete user login
     if (isset($_POST['delete_user'])) {
         $delUserId = (int)($_POST['user_id'] ?? 0);
         if ($delUserId > 0 && $delUserId !== $currentUserId) {
-            $del = $mysqli->prepare("DELETE FROM SMSUsers WHERE UserId = ? AND ListId = ?");
+            $del = $mysqli->prepare("DELETE FROM $TUsers WHERE UserId = ? AND ListId = ?");
             if ($del) {
                 $del->bind_param("ii", $delUserId, $listid);
                 $del->execute();
@@ -114,22 +132,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Fetch current FooterText for this group
-$currentFooter = '';
-$fStmt = $mysqli->prepare("SELECT FooterText FROM SMSGroups WHERE ListId = ?");
-if ($fStmt) {
-    $fStmt->bind_param("i", $listid);
-    $fStmt->execute();
-    $fRes = $fStmt->get_result();
-    if ($fRow = $fRes->fetch_assoc()) {
-        $currentFooter = (string)$fRow['FooterText'];
+// Fetch current FooterText and GreetingPrefix for this group
+$currentFooter   = '';
+$currentGreeting = '';
+$stmtG = $mysqli->prepare("SELECT FooterText, GreetingPrefix FROM $TListName WHERE ListId = ? LIMIT 1");
+if ($stmtG) {
+    $stmtG->bind_param("i", $listid);
+    $stmtG->execute();
+    if ($rowG = $stmtG->get_result()->fetch_assoc()) {
+        $currentFooter   = (string)($rowG['FooterText'] ?? '');
+        $currentGreeting = (string)($rowG['GreetingPrefix'] ?? '');
     }
-    $fStmt->close();
+    $stmtG->close();
 }
 
 // Fetch all users in this group
 $users = [];
-$uStmt = $mysqli->prepare("SELECT UserId, Username, Role, RecoveryPhone FROM SMSUsers WHERE ListId = ? ORDER BY UserId ASC");
+$uStmt = $mysqli->prepare("SELECT UserId, Username, Role, RecoveryPhone FROM $TUsers WHERE ListId = ? ORDER BY UserId ASC");
 if ($uStmt) {
     $uStmt->bind_param("i", $listid);
     $uStmt->execute();
@@ -143,10 +162,8 @@ if ($uStmt) {
 // Fetch SMS log records for this group
 $smsLogs = [];
 $lStmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 20");
-    if ($lStmt) {
-        $lStmt->bind_param("i", $listid);
-}
 if ($lStmt) {
+    $lStmt->bind_param("i", $listid);
     $lStmt->execute();
     $lRes = $lStmt->get_result();
     while ($row = $lRes->fetch_assoc()) {
@@ -231,7 +248,27 @@ mysqli_close($mysqli);
     </form>
 </section>
 
-<!-- 2. Add New User Login -->
+<!-- 2. Personal SMS Greeting Settings -->
+<section class="admin-section-card">
+    <h3><?php echo htmlspecialchars(__('admin_greeting_heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
+    <form method="post" action="">
+        <?php if (function_exists('csrf_field')) echo csrf_field(); ?>
+        <div class="form-group">
+            <label for="greeting_prefix"><?php echo htmlspecialchars(__('admin_greeting_label'), ENT_QUOTES, 'UTF-8'); ?></label>
+            <input type="text"
+                   id="greeting_prefix"
+                   name="greeting_prefix"
+                   maxlength="30"
+                   value="<?php echo htmlspecialchars($currentGreeting, ENT_QUOTES, 'UTF-8'); ?>"
+                   placeholder="f.eks. Hej eller Dear" />
+        </div>
+        <button type="submit" name="update_greeting" class="submit-btn">
+            <?php echo htmlspecialchars(__('admin_greeting_btn'), ENT_QUOTES, 'UTF-8'); ?>
+        </button>
+    </form>
+</section>
+
+<!-- 3. Add New User Login -->
 <section class="admin-section-card">
     <h3><?php echo htmlspecialchars(__('admin_add_heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
     <form action="" method="post">
@@ -266,7 +303,7 @@ mysqli_close($mysqli);
     </form>
 </section>
 
-<!-- 3. Existing Logins -->
+<!-- 4. Existing Logins -->
 <section class="admin-section-card">
     <h3><?php echo htmlspecialchars(__('admin_existing_title'), ENT_QUOTES, 'UTF-8'); ?></h3>
     <div class="table-container">
@@ -341,7 +378,7 @@ mysqli_close($mysqli);
     </div>
 </section>
 
-<!-- 4. SMS Log -->
+<!-- 5. SMS Log -->
 <section class="admin-section-card">
     <h3><?php echo htmlspecialchars(__('admin_log_heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
     <div class="table-container">
