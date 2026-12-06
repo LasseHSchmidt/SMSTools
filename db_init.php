@@ -31,21 +31,25 @@ $tUsers     = Config::TABLE_USERS;
 $tReceivers = Config::TABLE_RECEIVERS;
 $tLog       = Config::TABLE_SENDSMS;
 
-// 1. SMSGroups (group metadata, Sender ID & fixed footer text)
+// 1. SMSGroups (group metadata, Sender ID, footer & greeting)
 mysqli_query($mysqli, "
     CREATE TABLE IF NOT EXISTS `$tGroups` (
         ListId INT AUTO_INCREMENT PRIMARY KEY,
         GroupName VARCHAR(100) NOT NULL DEFAULT 'Standard',
         CellPhone VARCHAR(20) NOT NULL,
-        FooterText VARCHAR(255) NOT NULL DEFAULT '',
-    GreetingPrefix VARCHAR(50) NOT NULL DEFAULT ''
+        FooterText VARCHAR(255) NOT NULL DEFAULT 'Kan ikke besvares',
+        GreetingPrefix VARCHAR(50) NOT NULL DEFAULT ''
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ");
 
-// Ensure FooterText column exists on existing SMSGroups tables
 $colFooter = $mysqli->query("SHOW COLUMNS FROM `$tGroups` LIKE 'FooterText'");
 if ($colFooter && $colFooter->num_rows === 0) {
-    $mysqli->query("ALTER TABLE `$tGroups` ADD COLUMN FooterText VARCHAR(255) NOT NULL DEFAULT '' AFTER CellPhone");
+    $mysqli->query("ALTER TABLE `$tGroups` ADD COLUMN FooterText VARCHAR(255) NOT NULL DEFAULT 'Kan ikke besvares' AFTER CellPhone");
+}
+
+$colGreeting = $mysqli->query("SHOW COLUMNS FROM `$tGroups` LIKE 'GreetingPrefix'");
+if ($colGreeting && $colGreeting->num_rows === 0) {
+    $mysqli->query("ALTER TABLE `$tGroups` ADD COLUMN GreetingPrefix VARCHAR(50) NOT NULL DEFAULT '' AFTER FooterText");
 }
 
 // 2. SMSUsers (user logins, roles, and password reset fields)
@@ -86,6 +90,19 @@ mysqli_query($mysqli, "
         Date DATETIME NOT NULL
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ");
+
+// Ensure SMSLog uses RecipientCount (migrate legacy CellPhone column if present)
+$colRecCount = $mysqli->query("SHOW COLUMNS FROM `$tLog` LIKE 'RecipientCount'");
+if ($colRecCount && $colRecCount->num_rows === 0) {
+    $colLegacyPhone = $mysqli->query("SHOW COLUMNS FROM `$tLog` LIKE 'CellPhone'");
+    if ($colLegacyPhone && $colLegacyPhone->num_rows > 0) {
+        $mysqli->query("UPDATE `$tLog` SET CellPhone = REGEXP_REPLACE(CellPhone, '[^0-9]', '')");
+        $mysqli->query("UPDATE `$tLog` SET CellPhone = '0' WHERE CellPhone = '' OR CellPhone IS NULL");
+        $mysqli->query("ALTER TABLE `$tLog` CHANGE COLUMN CellPhone RecipientCount INT NOT NULL DEFAULT 0");
+    } else {
+        $mysqli->query("ALTER TABLE `$tLog` ADD COLUMN RecipientCount INT NOT NULL DEFAULT 0 AFTER ListId");
+    }
+}
 
 // 5. Create initial default group + admin user from .env if not already present
 $groupId       = (int)(getenv('SMS_GROUP_ID') ?: 1);
@@ -136,10 +153,3 @@ if ($groupUser && $groupPass && $groupPhone) {
 }
 
 mysqli_close($mysqli);
-
-
-// Ensure GreetingPrefix column exists on SMSGroups
-$colGreeting = $mysqli->query("SHOW COLUMNS FROM SMSGroups LIKE 'GreetingPrefix'");
-if ($colGreeting && $colGreeting->num_rows === 0) {
-    $mysqli->query("ALTER TABLE SMSGroups ADD COLUMN GreetingPrefix VARCHAR(50) NOT NULL DEFAULT '' AFTER FooterText");
-}
