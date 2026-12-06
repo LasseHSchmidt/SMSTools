@@ -31,14 +31,21 @@ $tUsers     = Config::TABLE_USERS;
 $tReceivers = Config::TABLE_RECEIVERS;
 $tLog       = Config::TABLE_SENDSMS;
 
-// 1. SMSGroups (group metadata & Sender ID)
+// 1. SMSGroups (group metadata, Sender ID & fixed footer text)
 mysqli_query($mysqli, "
     CREATE TABLE IF NOT EXISTS `$tGroups` (
         ListId INT AUTO_INCREMENT PRIMARY KEY,
         GroupName VARCHAR(100) NOT NULL DEFAULT 'Standard',
-        CellPhone VARCHAR(20) NOT NULL
+        CellPhone VARCHAR(20) NOT NULL,
+        FooterText VARCHAR(255) NOT NULL DEFAULT ''
     ) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ");
+
+// Ensure FooterText column exists on existing SMSGroups tables
+$colFooter = $mysqli->query("SHOW COLUMNS FROM `$tGroups` LIKE 'FooterText'");
+if ($colFooter && $colFooter->num_rows === 0) {
+    $mysqli->query("ALTER TABLE `$tGroups` ADD COLUMN FooterText VARCHAR(255) NOT NULL DEFAULT '' AFTER CellPhone");
+}
 
 // 2. SMSUsers (user logins, roles, and password reset fields)
 mysqli_query($mysqli, "

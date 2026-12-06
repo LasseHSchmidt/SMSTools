@@ -18,7 +18,7 @@ $translations = [
         'nav_new_receiver'  => 'Ny modtager',
         'nav_send_sms'      => 'Send SMS',
         'nav_sms_log'       => 'SMS log',
-        'nav_users'         => 'Brugere',
+        'nav_users'         => 'Admin',
         'nav_logout'        => 'Log af',
 
         // Login
@@ -80,6 +80,10 @@ $translations = [
         'admin_msg_created'      => 'Login \'%s\' er oprettet (skal skifte adgangskode ved første login).',
         'admin_msg_updated'      => 'Brugeroplysninger opdateret.',
         'admin_msg_deleted'      => 'Bruger-login slettet.',
+        'admin_footer_heading'   => 'Fast bundtekst i SMS til alle',
+        'admin_footer_label'     => 'Tekst der automatisk tilføjes nederst i beskeden (lad stå tom for ingen tekst)',
+        'admin_footer_btn'       => 'Gem bundtekst',
+        'admin_footer_updated'   => 'Fast bundtekst er opdateret.',
 
         // Receivers list
         'col_name'          => 'Navn',
@@ -111,6 +115,7 @@ $translations = [
         'sms_success'       => 'Succes! %d SMSer sendt fra <strong>%s</strong>. Pris: %s %s (ID: %s)',
         'sms_no_recipients' => 'Ingen modtagere fundet på denne liste.',
         'sms_api_error'     => 'Fejl fra GatewayAPI (HTTP %s): ',
+        'sms_footer_notice'    => 'Følgende faste tekst tilføjes automatisk nederst i beskeden:',
 
         // SMS Log
         'log_recipients_count' => 'Antal modtagere',
@@ -124,7 +129,7 @@ $translations = [
         'nav_new_receiver'  => 'New Contact',
         'nav_send_sms'      => 'Send SMS',
         'nav_sms_log'       => 'SMS Log',
-        'nav_users'         => 'Users',
+        'nav_users'         => 'Admin',
         'nav_logout'        => 'Log out',
 
         // Login
@@ -186,6 +191,10 @@ $translations = [
         'admin_msg_created'      => 'Login \'%s\' has been created (must change password on first login).',
         'admin_msg_updated'      => 'User details updated.',
         'admin_msg_deleted'      => 'User login deleted.',
+        'admin_footer_heading'   => 'Fixed Footer Text in Broadcast SMS',
+        'admin_footer_label'     => 'Text automatically appended to the bottom of the message (leave empty for none)',
+        'admin_footer_btn'       => 'Save Footer Text',
+        'admin_footer_updated'   => 'Fixed footer text updated.',
 
         // Receivers list
         'col_name'          => 'Full Name',
@@ -217,6 +226,7 @@ $translations = [
         'sms_success'       => 'Success! %d SMS sent from <strong>%s</strong>. Cost: %s %s (ID: %s)',
         'sms_no_recipients' => 'No contacts found in this list.',
         'sms_api_error'     => 'GatewayAPI Error (HTTP %s): ',
+        'sms_footer_notice'    => 'The following fixed text is automatically added at the bottom of the message:',
 
         // SMS Log
         'log_recipients_count' => 'Recipients',
