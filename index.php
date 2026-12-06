@@ -80,7 +80,6 @@
                             'receiverformupdate' => 'receiverformupdate2.php',
                             'receiverforminsert' => 'receiverforminsert2.php',
                             'sms2allform'        => 'sms2allform.php',
-                            'smsstatus'          => 'smsstatus2.php',
                         ];
                     
                         $file = $routes[$cmd] ?? 'receivers2.php';

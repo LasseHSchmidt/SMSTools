@@ -142,13 +142,9 @@ if ($uStmt) {
 
 // Fetch SMS log records for this group
 $smsLogs = [];
-if ((int)$listid === 4) {
-    $lStmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS ORDER BY SMSId DESC LIMIT 20");
-} else {
-    $lStmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 20");
+$lStmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 20");
     if ($lStmt) {
         $lStmt->bind_param("i", $listid);
-    }
 }
 if ($lStmt) {
     $lStmt->execute();
