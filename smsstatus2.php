@@ -24,7 +24,7 @@ if (!$mysqli) {
 if ((int)$listid === 4) {
     $stmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS ORDER BY SMSId DESC LIMIT 20");
 } else {
-    $stmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 200");
+    $stmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 20");
     $stmt->bind_param("i", $listid);
 }
 $stmt->execute();

@@ -139,6 +139,26 @@ if ($uStmt) {
     }
     $uStmt->close();
 }
+
+// Fetch SMS log records for this group
+$smsLogs = [];
+if ((int)$listid === 4) {
+    $lStmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS ORDER BY SMSId DESC LIMIT 20");
+} else {
+    $lStmt = $mysqli->prepare("SELECT RecipientCount, Message, Status, Date FROM $TSendSMS WHERE ListId = ? ORDER BY SMSId DESC LIMIT 20");
+    if ($lStmt) {
+        $lStmt->bind_param("i", $listid);
+    }
+}
+if ($lStmt) {
+    $lStmt->execute();
+    $lRes = $lStmt->get_result();
+    while ($row = $lRes->fetch_assoc()) {
+        $smsLogs[] = $row;
+    }
+    $lStmt->close();
+}
+
 mysqli_close($mysqli);
 ?>
 
@@ -318,6 +338,39 @@ mysqli_close($mysqli);
                                 </form>
                             <?php endif; ?>
                         </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- 4. SMS Log -->
+<section class="admin-section-card">
+    <h3><?php echo htmlspecialchars(__('admin_log_heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
+    <div class="table-container">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th><?php echo htmlspecialchars(__('log_recipients_count'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    <th><?php echo htmlspecialchars(__('log_message'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    <th><?php echo htmlspecialchars(__('log_status'), ENT_QUOTES, 'UTF-8'); ?></th>
+                    <th><?php echo htmlspecialchars(__('log_date'), ENT_QUOTES, 'UTF-8'); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($smsLogs as $line):
+                    $status = $line['Status'] ?: 'Waiting';
+                ?>
+                    <tr>
+                        <td><?php echo (int)$line['RecipientCount']; ?></td>
+                        <td style="white-space: pre-line;"><?php echo htmlspecialchars((string)$line['Message'], ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td>
+                            <span class="status-badge <?php echo htmlspecialchars(strtolower($status), ENT_QUOTES, 'UTF-8'); ?>">
+                                <?php echo htmlspecialchars($status, ENT_QUOTES, 'UTF-8'); ?>
+                            </span>
+                        </td>
+                        <td style="white-space: nowrap;"><?php echo htmlspecialchars((string)$line['Date'], ENT_QUOTES, 'UTF-8'); ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
