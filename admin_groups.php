@@ -228,27 +228,7 @@ mysqli_close($mysqli);
 
 <?php echo $feedback; ?>
 
-<!-- 1. Fixed SMS Footer Settings -->
-<section class="admin-section-card">
-    <h3><?php echo htmlspecialchars(__('admin_footer_heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
-    <form action="" method="post">
-        <?php if (function_exists('csrf_field')) echo csrf_field(); ?>
-        <div class="form-group">
-            <label for="footer_text"><?php echo htmlspecialchars(__('admin_footer_label'), ENT_QUOTES, 'UTF-8'); ?></label>
-            <input type="text"
-                   id="footer_text"
-                   name="footer_text"
-                   maxlength="255"
-                   value="<?php echo htmlspecialchars($currentFooter, ENT_QUOTES, 'UTF-8'); ?>"
-                   placeholder="" />
-        </div>
-        <button type="submit" name="save_footer" class="submit-btn">
-            <?php echo htmlspecialchars(__('admin_footer_btn'), ENT_QUOTES, 'UTF-8'); ?>
-        </button>
-    </form>
-</section>
-
-<!-- 2. Personal SMS Greeting Settings -->
+<!-- 1. Personal SMS Greeting Settings -->
 <section class="admin-section-card">
     <h3><?php echo htmlspecialchars(__('admin_greeting_heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
     <form method="post" action="">
@@ -264,6 +244,26 @@ mysqli_close($mysqli);
         </div>
         <button type="submit" name="update_greeting" class="submit-btn">
             <?php echo htmlspecialchars(__('admin_greeting_btn'), ENT_QUOTES, 'UTF-8'); ?>
+        </button>
+    </form>
+</section>
+
+<!-- 2. Fixed SMS Footer Settings -->
+<section class="admin-section-card">
+    <h3><?php echo htmlspecialchars(__('admin_footer_heading'), ENT_QUOTES, 'UTF-8'); ?></h3>
+    <form action="" method="post">
+        <?php if (function_exists('csrf_field')) echo csrf_field(); ?>
+        <div class="form-group">
+            <label for="footer_text"><?php echo htmlspecialchars(__('admin_footer_label'), ENT_QUOTES, 'UTF-8'); ?></label>
+            <input type="text"
+                   id="footer_text"
+                   name="footer_text"
+                   maxlength="255"
+                   value="<?php echo htmlspecialchars($currentFooter, ENT_QUOTES, 'UTF-8'); ?>"
+                   placeholder="" />
+        </div>
+        <button type="submit" name="save_footer" class="submit-btn">
+            <?php echo htmlspecialchars(__('admin_footer_btn'), ENT_QUOTES, 'UTF-8'); ?>
         </button>
     </form>
 </section>
